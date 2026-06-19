@@ -1,0 +1,8 @@
+# Reverse tunnel configuration
+# Copy to config.sh and fill in your values
+
+SERVER_IP="your.server.ip"
+TUNNEL_NAME="jhost"    # unique name per tunnel instance — used for daemon label and log files
+TUNNEL_USER="tunnel"     # user on the hop server that owns the reverse tunnel
+TUNNEL_PORT="2222"       # port forwarded on the hop server to Mac's sshd
+TUNNEL_KEY="tunnel_key"  # key filename (relative to script dir)
