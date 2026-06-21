@@ -12,6 +12,7 @@ TUNNEL_KEY="tunnel_key"
 [[ -z "$SERVER_IP" ]] && read -rp "Enter hop server IP: " SERVER_IP
 
 KEY="$SCRIPT_DIR/$TUNNEL_KEY"
+SYSTEM_KEY="/etc/ssh/reverse-tunnel-$TUNNEL_NAME"
 PLIST_DEST="/Library/LaunchDaemons/com.user.reversetunnel.$TUNNEL_NAME.plist"
 
 # --- Prevent sleep (on AC power) ---
@@ -49,10 +50,15 @@ fi
 rm /tmp/tunnel_pub_key
 REMOTE
 
+# --- Copy key to system path (accessible before login, works with FileVault) ---
+
+sudo install -m 600 -o root -g wheel "$KEY" "$SYSTEM_KEY"
+echo "Key installed to $SYSTEM_KEY"
+
 # --- Install launchd daemon ---
 
 python3 "$SCRIPT_DIR/generate-plist.py" \
-    --name "$TUNNEL_NAME" --key "$KEY" --user "$TUNNEL_USER" \
+    --name "$TUNNEL_NAME" --key "$SYSTEM_KEY" --user "$TUNNEL_USER" \
     --server "$SERVER_IP" --port "$TUNNEL_PORT" \
     --out "/tmp/reversetunnel-$TUNNEL_NAME.plist"
 sudo mv "/tmp/reversetunnel-$TUNNEL_NAME.plist" "$PLIST_DEST"
